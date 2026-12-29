@@ -1,6 +1,6 @@
 import type { AuthResponse } from '../types';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const API = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:4000/api');
 
 let accessToken: string | null = localStorage.getItem('voyn_access');
 let refreshToken: string | null = localStorage.getItem('voyn_refresh');

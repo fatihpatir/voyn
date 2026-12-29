@@ -5,8 +5,8 @@ import { useSession } from '../lib/session';
 import { api, API, getAccessToken } from '../lib/api';
 import type { ConversationSummary, Message } from '../types';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:4000';
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/api$/, '');
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? window.location.origin : 'http://localhost:4000');
+const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:4000/api')).replace(/\/api$/, '');
 
 export default function ChatPage() {
   const { user, logout } = useSession();
