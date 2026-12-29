@@ -94,7 +94,8 @@ usersRouter.post('/me/devices/revoke-others', requireAuth, asyncHandler(async (r
 usersRouter.patch('/me/devices/:id', requireAuth, asyncHandler(async (req: AuthedRequest, res) => {
   const schema = z.object({ deviceName: z.string().min(1).max(60) });
   const { deviceName } = schema.parse(req.body);
-  const device = await prisma.device.findFirst({ where: { id: req.params.id, userId: req.auth!.userId } });
+  const id = String(req.params.id);
+  const device = await prisma.device.findFirst({ where: { id, userId: req.auth!.userId } });
   if (!device) throw new AppError(404, 'NOT_FOUND', 'Cihaz bulunamadÄ±.');
   const updated = await prisma.device.update({ where: { id: device.id }, data: { deviceName: deviceName.trim() } });
   res.json({ device: { id: updated.id, deviceName: updated.deviceName } });
