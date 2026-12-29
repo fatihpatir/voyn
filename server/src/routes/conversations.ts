@@ -15,13 +15,13 @@ async function getMembership(conversationId: string, userId: string) {
 }
 async function assertMember(conversationId: string, userId: string) {
   const m = await getMembership(conversationId, userId);
-  if (!m) throw new AppError(403, 'NOT_MEMBER', 'Bu sohbete erişimin yok.');
+  if (!m) throw new AppError(403, 'NOT_MEMBER', 'Bu sohbete eriÃ…Å¸imin yok.');
   return m;
 }
 
 async function ensureChildContactAllowed(childId: string, otherId: string) {
   const perm = await prisma.contactPermission.findFirst({ where: { ownerId: childId, contactId: otherId, revokedAt: null } });
-  if (!perm) throw new AppError(403, 'CHILD_CONTACT_NOT_ALLOWED', 'Bu kişi için ebeveyn izni yok.');
+  if (!perm) throw new AppError(403, 'CHILD_CONTACT_NOT_ALLOWED', 'Bu kiÃ…Å¸i iÃƒÂ§in ebeveyn izni yok.');
 }
 
 async function canSendInConversation(conversationId: string, senderId: string) {
@@ -29,21 +29,21 @@ async function canSendInConversation(conversationId: string, senderId: string) {
     where: { id: conversationId },
     include: { members: { include: { user: true } } },
   });
-  if (!conv) throw new AppError(404, 'NOT_FOUND', 'Sohbet bulunamadı.');
-  const isMember = conv.members.some(m => m.userId === senderId);
-  if (!isMember) throw new AppError(403, 'NOT_MEMBER', 'Bu sohbete erişimin yok.');
+  if (!conv) throw new AppError(404, 'NOT_FOUND', 'Sohbet bulunamadÃ„Â±.');
+  const isMember = conv.members.some((m: any) => m.userId === senderId);
+  if (!isMember) throw new AppError(403, 'NOT_MEMBER', 'Bu sohbete eriÃ…Å¸imin yok.');
 
   // Enforce child rules
   for (const m of conv.members) {
     if (m.user.role === 'CHILD') {
       // child must have permission for every other member in direct; in group, must be permitted by guardian (membership is approval proxy) but also ensure no revoked blanket access? We'll enforce: for direct, explicit permission required. for group, membership allowed but if child's permission model is used, we require at least guardian created/approved (we rely on membership creation checks).
       if (conv.type === 'DIRECT') {
-        const other = conv.members.find(x => x.userId !== m.userId);
+        const other = conv.members.find((x: any) => x.userId !== m.userId);
         if (other) await ensureChildContactAllowed(m.userId, other.userId);
       } else {
         // group: ensure child is still active and has at least being a permitted member; membership creation is guarded.
         // also block if child account inactive
-        if (!m.user.isActive) throw new AppError(403, 'CHILD_INACTIVE', 'Çocuk hesabı aktif değil.');
+        if (!m.user.isActive) throw new AppError(403, 'CHILD_INACTIVE', 'Ãƒâ€¡ocuk hesabÃ„Â± aktif deÃ„Å¸il.');
       }
     }
   }
@@ -66,9 +66,9 @@ conversationsRouter.get('/', asyncHandler(async (req: AuthedRequest, res) => {
     orderBy: { conversation: { updatedAt: 'desc' } },
   });
 
-  const items = memberships.map(m => {
+  const items = memberships.map((m: any) => {
     const c = m.conversation;
-    const others = c.members.filter(x => x.userId !== userId);
+    const others = c.members.filter((x: any) => x.userId !== userId);
     const title = c.type === 'GROUP'
       ? (c.group?.name || c.title || 'Grup')
       : (others[0]?.user.profile?.displayName || others[0]?.user.username || 'Sohbet');
@@ -78,10 +78,10 @@ conversationsRouter.get('/', asyncHandler(async (req: AuthedRequest, res) => {
       type: c.type,
       title,
       avatarUrl: c.type === 'GROUP' ? (c.group?.avatarUrl ?? null) : (others[0]?.user.profile?.avatarUrl ?? null),
-      members: c.members.map(mm => ({ userId: mm.userId, username: mm.user.username, displayName: mm.user.profile?.displayName, role: mm.role, accountRole: mm.user.role })),
+      members: c.members.map((mm: any) => ({ userId: mm.userId, username: mm.user.username, displayName: mm.user.profile?.displayName, role: mm.role, accountRole: mm.user.role })),
       lastMessage: last ? {
         id: last.id,
-        body: last.deletedAt ? 'Bu mesaj silindi' : (last.type === 'VOICE' ? '🎤 Sesli mesaj' : (last.body ?? '')),
+        body: last.deletedAt ? 'Bu mesaj silindi' : (last.type === 'VOICE' ? 'ÄŸÅ¸ÂÂ¤ Sesli mesaj' : (last.body ?? '')),
         senderId: last.senderId,
         senderName: last.sender.profile?.displayName ?? last.sender.username,
         createdAt: last.createdAt,
@@ -101,10 +101,10 @@ conversationsRouter.post('/direct', asyncHandler(async (req: AuthedRequest, res)
   const schema = z.object({ username: z.string().min(1) });
   const { username } = schema.parse(req.body);
   const me = await prisma.user.findUnique({ where: { id: req.auth!.userId }, include: { profile: true } });
-  if (!me) throw new AppError(404, 'NOT_FOUND', 'Kullanıcı bulunamadı.');
+  if (!me) throw new AppError(404, 'NOT_FOUND', 'KullanÃ„Â±cÃ„Â± bulunamadÃ„Â±.');
   const other = await prisma.user.findUnique({ where: { usernameNorm: normalizeUsername(username) }, include: { profile: true } });
-  if (!other) throw new AppError(404, 'USER_NOT_FOUND', 'Kullanıcı bulunamadı.');
-  if (other.id === me.id) throw new AppError(400, 'SELF_CHAT', 'Kendinle sohbet başlatamazsın.');
+  if (!other) throw new AppError(404, 'USER_NOT_FOUND', 'KullanÃ„Â±cÃ„Â± bulunamadÃ„Â±.');
+  if (other.id === me.id) throw new AppError(400, 'SELF_CHAT', 'Kendinle sohbet baÃ…Å¸latamazsÃ„Â±n.');
 
   // Permission checks for child participants
   if (me.role === 'CHILD') await ensureChildContactAllowed(me.id, other.id);
@@ -139,8 +139,8 @@ conversationsRouter.post('/group', asyncHandler(async (req: AuthedRequest, res) 
   const schema = z.object({ title: z.string().min(1).max(60), memberUsernames: z.array(z.string()).default([]) });
   const body = schema.parse(req.body);
   const me = await prisma.user.findUnique({ where: { id: req.auth!.userId } });
-  if (!me) throw new AppError(404, 'NOT_FOUND', 'Kullanıcı bulunamadı.');
-  if (me.role === 'CHILD') throw new AppError(403, 'FORBIDDEN', 'Çocuk hesapları grup oluşturamaz.');
+  if (!me) throw new AppError(404, 'NOT_FOUND', 'KullanÃ„Â±cÃ„Â± bulunamadÃ„Â±.');
+  if (me.role === 'CHILD') throw new AppError(403, 'FORBIDDEN', 'Ãƒâ€¡ocuk hesaplarÃ„Â± grup oluÃ…Å¸turamaz.');
 
   const members: { userId: string; role: 'ADMIN' | 'MEMBER' }[] = [{ userId: me.id, role: 'ADMIN' }];
   for (const uname of body.memberUsernames) {
@@ -149,9 +149,9 @@ conversationsRouter.post('/group', asyncHandler(async (req: AuthedRequest, res) 
     if (u.role === 'CHILD') {
       // Only allow if requester is guardian of this child
       const link = await prisma.guardianRelationship.findUnique({ where: { guardianId_childId: { guardianId: me.id, childId: u.id } } });
-      if (!link) throw new AppError(403, 'CHILD_APPROVAL_REQUIRED', `Çocuk hesabı (${u.username}) gruba eklenemez: ebeveyn onayı/yetkisi gerekli.`);
+      if (!link) throw new AppError(403, 'CHILD_APPROVAL_REQUIRED', `Ãƒâ€¡ocuk hesabÃ„Â± (${u.username}) gruba eklenemez: ebeveyn onayÃ„Â±/yetkisi gerekli.`);
     }
-    if (!members.some(m => m.userId === u.id)) members.push({ userId: u.id, role: 'MEMBER' });
+    if (!members.some((m: any) => m.userId === u.id)) members.push({ userId: u.id, role: 'MEMBER' });
   }
 
   const conv = await prisma.conversation.create({
@@ -159,7 +159,7 @@ conversationsRouter.post('/group', asyncHandler(async (req: AuthedRequest, res) 
       type: 'GROUP',
       title: body.title.trim(),
       createdById: me.id,
-      members: { create: members.map(m => ({ userId: m.userId, role: m.role })) },
+      members: { create: members.map((m: any) => ({ userId: m.userId, role: m.role })) },
       group: { create: { name: body.title.trim() } },
     },
   });
@@ -167,7 +167,7 @@ conversationsRouter.post('/group', asyncHandler(async (req: AuthedRequest, res) 
 }));
 
 conversationsRouter.get('/:id/messages', asyncHandler(async (req: AuthedRequest, res) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   await assertMember(id, req.auth!.userId);
   // also enforce child permission state for direct convs
   await canSendInConversation(id, req.auth!.userId);
@@ -180,7 +180,7 @@ conversationsRouter.get('/:id/messages', asyncHandler(async (req: AuthedRequest,
     take: limit,
     include: { sender: { include: { profile: true } }, voiceAttachment: true, receipts: true },
   });
-  res.json({ messages: messages.reverse().map(m => ({
+  res.json({ messages: messages.reverse().map((m: any) => ({
     id: m.id,
     conversationId: m.conversationId,
     senderId: m.senderId,
@@ -192,12 +192,12 @@ conversationsRouter.get('/:id/messages', asyncHandler(async (req: AuthedRequest,
     createdAt: m.createdAt,
     clientMessageId: m.clientMessageId,
     voice: m.voiceAttachment ? { url: `/api/uploads/voice/${m.voiceAttachment.storagePath.split('/').pop()}`, durationMs: m.voiceAttachment.durationMs, mimeType: m.voiceAttachment.mimeType, sizeBytes: m.voiceAttachment.sizeBytes } : null,
-    receipts: m.receipts.map(r => ({ userId: r.userId, deliveredAt: r.deliveredAt, readAt: r.readAt })),
+    receipts: m.receipts.map((r: any) => ({ userId: r.userId, deliveredAt: r.deliveredAt, readAt: r.readAt })),
   })) });
 }));
 
 conversationsRouter.post('/:id/messages', asyncHandler(async (req: AuthedRequest, res) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   const schema = z.object({ body: z.string().min(1).max(4000), clientMessageId: z.string().max(100).optional() });
   const body = schema.parse(req.body);
   const conv = await canSendInConversation(id, req.auth!.userId);
@@ -221,10 +221,10 @@ conversationsRouter.post('/:id/messages', asyncHandler(async (req: AuthedRequest
 
   // create delivery receipts for other members
   const members = await prisma.conversationMember.findMany({ where: { conversationId: id } });
-  const others = members.filter(m => m.userId !== req.auth!.userId);
+  const others = members.filter((m: any) => m.userId !== req.auth!.userId);
   if (others.length) {
     await prisma.messageReceipt.createMany({
-      data: others.map(o => ({ messageId: message.id, userId: o.userId, deliveredAt: new Date() })),
+      data: others.map((o: any) => ({ messageId: message.id, userId: o.userId, deliveredAt: new Date() })),
       skipDuplicates: true,
     });
   }
@@ -241,17 +241,19 @@ conversationsRouter.post('/:id/messages', asyncHandler(async (req: AuthedRequest
     voice: null,
   };
 
-  emitToUsers(members.map(m => m.userId), 'message:new', payload);
+  emitToUsers(members.map((m: any) => m.userId), 'message:new', payload);
   res.status(201).json({ message: payload });
 }));
 
 conversationsRouter.post('/:id/read', asyncHandler(async (req: AuthedRequest, res) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   await assertMember(id, req.auth!.userId);
   const now = new Date();
   await prisma.conversationMember.update({ where: { conversationId_userId: { conversationId: id, userId: req.auth!.userId } }, data: { lastReadAt: now } });
   await prisma.messageReceipt.updateMany({ where: { message: { conversationId: id }, userId: req.auth!.userId, readAt: null }, data: { readAt: now } });
   const members = await prisma.conversationMember.findMany({ where: { conversationId: id } });
-  emitToUsers(members.map(m => m.userId), 'conversation:read', { conversationId: id, userId: req.auth!.userId, readAt: now.toISOString() });
+  emitToUsers(members.map((m: any) => m.userId), 'conversation:read', { conversationId: id, userId: req.auth!.userId, readAt: now.toISOString() });
   res.json({ ok: true });
 }));
+
+

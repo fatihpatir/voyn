@@ -4,8 +4,7 @@ import { prisma } from '../prisma.js';
 import { asyncHandler } from '../utils/async.js';
 import { AppError } from '../utils/errors.js';
 import { requireAuth, requireRole, AuthedRequest } from '../middleware/auth.js';
-import { hashPassword, normalizeUsername, isValidUsername, passwordPolicyIssues, randomToken, sha256 } from '../utils/crypto.js';
-import { config } from '../config.js';
+import { hashPassword, normalizeUsername, isValidUsername, passwordPolicyIssues, randomToken } from '../utils/crypto.js';
 
 export const guardianRouter = Router();
 
@@ -67,13 +66,13 @@ guardianRouter.get('/children', asyncHandler(async (req: AuthedRequest, res) => 
     },
     orderBy: { createdAt: 'asc' },
   });
-  res.json({ children: links.map(l => ({
+  res.json({ children: links.map((l: any) => ({
     id: l.child.id,
     username: l.child.username,
     displayName: l.child.profile?.displayName,
     role: l.child.role,
-    devices: l.child.devices.map(d => ({ id: d.id, deviceName: d.deviceName, platform: d.platform, lastActiveAt: d.lastActiveAt })),
-    allowedContacts: l.child.contactPermissionsAsOwner.map(p => ({
+    devices: l.child.devices.map((d: any) => ({ id: d.id, deviceName: d.deviceName, platform: d.platform, lastActiveAt: d.lastActiveAt })),
+    allowedContacts: l.child.contactPermissionsAsOwner.map((p: any) => ({
       permissionId: p.id,
       userId: p.contact.id,
       username: p.contact.username,
@@ -91,7 +90,7 @@ async function assertGuardianOf(guardianId: string, childId: string) {
 guardianRouter.post('/children/:childId/contacts', asyncHandler(async (req: AuthedRequest, res) => {
   const schema = z.object({ username: z.string().min(1) });
   const { username } = schema.parse(req.body);
-  const { childId } = req.params;
+  const childId = String(req.params.childId);
   await assertGuardianOf(req.auth!.userId, childId);
   const contact = await prisma.user.findUnique({ where: { usernameNorm: normalizeUsername(username) }, include: { profile: true } });
   if (!contact) throw new AppError(404, 'USER_NOT_FOUND', 'Kullanıcı bulunamadı.');
@@ -108,7 +107,8 @@ guardianRouter.post('/children/:childId/contacts', asyncHandler(async (req: Auth
 }));
 
 guardianRouter.delete('/children/:childId/contacts/:contactId', asyncHandler(async (req: AuthedRequest, res) => {
-  const { childId, contactId } = req.params;
+  const childId = String(req.params.childId);
+  const contactId = String(req.params.contactId);
   await assertGuardianOf(req.auth!.userId, childId);
   await prisma.contactPermission.updateMany({
     where: { ownerId: childId, contactId, revokedAt: null },
@@ -119,14 +119,15 @@ guardianRouter.delete('/children/:childId/contacts/:contactId', asyncHandler(asy
 }));
 
 guardianRouter.get('/children/:childId/devices', asyncHandler(async (req: AuthedRequest, res) => {
-  const { childId } = req.params;
+  const childId = String(req.params.childId);
   await assertGuardianOf(req.auth!.userId, childId);
   const devices = await prisma.device.findMany({ where: { userId: childId }, orderBy: { lastActiveAt: 'desc' } });
   res.json({ devices });
 }));
 
 guardianRouter.post('/children/:childId/devices/:deviceId/revoke', asyncHandler(async (req: AuthedRequest, res) => {
-  const { childId, deviceId } = req.params;
+  const childId = String(req.params.childId);
+  const deviceId = String(req.params.deviceId);
   await assertGuardianOf(req.auth!.userId, childId);
   const device = await prisma.device.findFirst({ where: { id: deviceId, userId: childId } });
   if (!device) throw new AppError(404, 'NOT_FOUND', 'Cihaz bulunamadı.');
@@ -139,13 +140,12 @@ guardianRouter.post('/children/:childId/devices/:deviceId/revoke', asyncHandler(
 
 // For child UI: list allowed contacts
 guardianRouter.get('/child/allowed-contacts', requireAuth, asyncHandler(async (req: AuthedRequest, res) => {
-  // Allow CHILD (and also others, harmless)
   const perms = await prisma.contactPermission.findMany({
     where: { ownerId: req.auth!.userId, revokedAt: null },
     include: { contact: { include: { profile: true } } },
     orderBy: { createdAt: 'asc' },
   });
-  res.json({ contacts: perms.map(p => ({
+  res.json({ contacts: perms.map((p: any) => ({
     id: p.contact.id,
     username: p.contact.username,
     displayName: p.contact.profile?.displayName ?? p.contact.username,

@@ -5,7 +5,6 @@ import { useSession } from '../lib/session';
 
 export default function SettingsPage() {
   const { user, refreshMe } = useSession();
-  const [profile, setProfile] = useState<any>(null);
   const [devices, setDevices] = useState<any[]>([]);
   const [prefs, setPrefs] = useState<any>(null);
   const [displayName, setDisplayName] = useState('');
@@ -19,7 +18,6 @@ export default function SettingsPage() {
   async function load() {
     try {
       const p = await api<any>('/users/me/profile');
-      setProfile(p.user.profile);
       setDisplayName(p.user.profile?.displayName || '');
       setStatusText(p.user.profile?.statusText || '');
       setPrefs(p.user.notificationPreference);

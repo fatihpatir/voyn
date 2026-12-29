@@ -13,7 +13,7 @@ usersRouter.get('/me/profile', requireAuth, asyncHandler(async (req: AuthedReque
     where: { id: req.auth!.userId },
     include: { profile: true, notificationPreference: true },
   });
-  if (!user) throw new AppError(404, 'NOT_FOUND', 'Kullanıcı bulunamadı.');
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'KullanÄ±cÄ± bulunamadÄ±.');
   res.json({ user: { id: user.id, username: user.username, role: user.role, profile: user.profile, notificationPreference: user.notificationPreference } });
 }));
 
@@ -41,11 +41,11 @@ usersRouter.post('/me/change-password', requireAuth, asyncHandler(async (req: Au
   const schema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8).max(128) });
   const body = schema.parse(req.body);
   const issues = passwordPolicyIssues(body.newPassword);
-  if (issues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikası karşılanmadı.', issues);
+  if (issues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikasÄ± karÅŸÄ±lanmadÄ±.', issues);
   const cred = await prisma.userCredential.findUnique({ where: { userId: req.auth!.userId } });
-  if (!cred) throw new AppError(400, 'NO_CREDENTIAL', 'Hesap bilgisi bulunamadı.');
+  if (!cred) throw new AppError(400, 'NO_CREDENTIAL', 'Hesap bilgisi bulunamadÄ±.');
   const ok = await verifyPassword(cred.passwordHash, body.currentPassword);
-  if (!ok) throw new AppError(401, 'INVALID_CREDENTIALS', 'Mevcut parola hatalı.');
+  if (!ok) throw new AppError(401, 'INVALID_CREDENTIALS', 'Mevcut parola hatalÄ±.');
   await prisma.userCredential.update({ where: { userId: req.auth!.userId }, data: { passwordHash: await hashPassword(body.newPassword), passwordUpdatedAt: new Date() } });
   res.json({ ok: true });
 }));
@@ -56,7 +56,7 @@ usersRouter.get('/me/devices', requireAuth, asyncHandler(async (req: AuthedReque
     orderBy: { lastActiveAt: 'desc' },
     include: { sessions: { where: { revokedAt: null }, select: { id: true, lastUsedAt: true } } },
   });
-  res.json({ devices: devices.map(d => ({
+  res.json({ devices: devices.map((d: any) => ({
     id: d.id,
     deviceName: d.deviceName,
     platform: d.platform,
@@ -69,9 +69,9 @@ usersRouter.get('/me/devices', requireAuth, asyncHandler(async (req: AuthedReque
 }));
 
 usersRouter.post('/me/devices/:id/revoke', requireAuth, asyncHandler(async (req: AuthedRequest, res) => {
-  const id = req.params.id;
+  const id = String(req.params.id);
   const device = await prisma.device.findFirst({ where: { id, userId: req.auth!.userId } });
-  if (!device) throw new AppError(404, 'NOT_FOUND', 'Cihaz bulunamadı.');
+  if (!device) throw new AppError(404, 'NOT_FOUND', 'Cihaz bulunamadÄ±.');
   await prisma.$transaction([
     prisma.device.update({ where: { id }, data: { revokedAt: new Date() } }),
     prisma.session.updateMany({ where: { deviceId: id, revokedAt: null }, data: { revokedAt: new Date() } }),
@@ -81,7 +81,7 @@ usersRouter.post('/me/devices/:id/revoke', requireAuth, asyncHandler(async (req:
 
 usersRouter.post('/me/devices/revoke-others', requireAuth, asyncHandler(async (req: AuthedRequest, res) => {
   const others = await prisma.device.findMany({ where: { userId: req.auth!.userId, id: { not: req.auth!.deviceId }, revokedAt: null } });
-  const ids = others.map(d => d.id);
+  const ids = others.map((d: any) => d.id);
   if (ids.length) {
     await prisma.$transaction([
       prisma.device.updateMany({ where: { id: { in: ids } }, data: { revokedAt: new Date() } }),
@@ -95,7 +95,8 @@ usersRouter.patch('/me/devices/:id', requireAuth, asyncHandler(async (req: Authe
   const schema = z.object({ deviceName: z.string().min(1).max(60) });
   const { deviceName } = schema.parse(req.body);
   const device = await prisma.device.findFirst({ where: { id: req.params.id, userId: req.auth!.userId } });
-  if (!device) throw new AppError(404, 'NOT_FOUND', 'Cihaz bulunamadı.');
+  if (!device) throw new AppError(404, 'NOT_FOUND', 'Cihaz bulunamadÄ±.');
   const updated = await prisma.device.update({ where: { id: device.id }, data: { deviceName: deviceName.trim() } });
   res.json({ device: { id: updated.id, deviceName: updated.deviceName } });
 }));
+

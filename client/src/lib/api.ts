@@ -52,8 +52,8 @@ export const authApi = {
   register: (body: any) => api<AuthResponse>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (body: any) => api<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => api<{ user: any }>('/auth/me'),
-  logout: () => api('/auth/logout', { method: 'POST' }),
-  recover: (body: any) => api('/auth/recover', { method: 'POST', body: JSON.stringify(body) }),
+  logout: () => api<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
+  recover: (body: any) => api<{ ok: boolean; message?: string }>('/auth/recover', { method: 'POST', body: JSON.stringify(body) }),
   regenerateRecovery: (body: any) => api<{ recoveryKey: string }>('/auth/recovery-key/regenerate', { method: 'POST', body: JSON.stringify(body) }),
 };
 

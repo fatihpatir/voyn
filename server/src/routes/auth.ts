@@ -63,13 +63,13 @@ function safeUser(u: any) {
 authRouter.post('/register', asyncHandler(async (req, res) => {
   const body = registerSchema.parse(req.body);
   const username = body.username.trim();
-  if (!isValidUsername(username)) throw new AppError(400, 'INVALID_USERNAME', 'Kullanıcı adı 3-24 karakter olmalı; harf, rakam ve alt çizgi kullanılabilir.');
+  if (!isValidUsername(username)) throw new AppError(400, 'INVALID_USERNAME', 'KullanÄ±cÄ± adÄ± 3-24 karakter olmalÄ±; harf, rakam ve alt Ã§izgi kullanÄ±labilir.');
   const pwIssues = passwordPolicyIssues(body.password);
-  if (pwIssues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikası karşılanmadı.', pwIssues);
+  if (pwIssues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikasÄ± karÅŸÄ±lanmadÄ±.', pwIssues);
 
   const usernameNorm = normalizeUsername(username);
   const existing = await prisma.user.findUnique({ where: { usernameNorm } });
-  if (existing) throw new AppError(409, 'USERNAME_TAKEN', 'Bu kullanıcı adı zaten alınmış.');
+  if (existing) throw new AppError(409, 'USERNAME_TAKEN', 'Bu kullanÄ±cÄ± adÄ± zaten alÄ±nmÄ±ÅŸ.');
 
   const passwordHash = await hashPassword(body.password);
   const recoveryKey = makeRecoveryKey();
@@ -91,7 +91,7 @@ authRouter.post('/register', asyncHandler(async (req, res) => {
   const device = await prisma.device.create({
     data: {
       userId: user.id,
-      deviceName: body.deviceName?.trim() || 'Cihazım',
+      deviceName: body.deviceName?.trim() || 'CihazÄ±m',
       platform: body.platform?.trim() || 'web',
     },
   });
@@ -111,11 +111,11 @@ authRouter.post('/login', asyncHandler(async (req, res) => {
   const body = loginSchema.parse(req.body);
   const usernameNorm = normalizeUsername(body.username);
   const user = await prisma.user.findUnique({ where: { usernameNorm }, include: { profile: true, credential: true } });
-  if (!user || !user.credential || !user.isActive) throw new AppError(401, 'INVALID_CREDENTIALS', 'Kullanıcı adı veya parola hatalı.');
+  if (!user || !user.credential || !user.isActive) throw new AppError(401, 'INVALID_CREDENTIALS', 'KullanÄ±cÄ± adÄ± veya parola hatalÄ±.');
 
   const cred = user.credential;
   if (cred.lockedUntil && cred.lockedUntil > new Date()) {
-    throw new AppError(429, 'ACCOUNT_LOCKED', 'Çok fazla hatalı deneme. Lütfen daha sonra tekrar dene.');
+    throw new AppError(429, 'ACCOUNT_LOCKED', 'Ã‡ok fazla hatalÄ± deneme. LÃ¼tfen daha sonra tekrar dene.');
   }
 
   const ok = await verifyPassword(cred.passwordHash, body.password);
@@ -123,14 +123,14 @@ authRouter.post('/login', asyncHandler(async (req, res) => {
     const attempts = cred.failedAttempts + 1;
     const lock = attempts >= 8 ? new Date(Date.now() + 15 * 60 * 1000) : null;
     await prisma.userCredential.update({ where: { id: cred.id }, data: { failedAttempts: lock ? 0 : attempts, lockedUntil: lock } });
-    throw new AppError(401, 'INVALID_CREDENTIALS', 'Kullanıcı adı veya parola hatalı.');
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'KullanÄ±cÄ± adÄ± veya parola hatalÄ±.');
   }
 
   await prisma.userCredential.update({ where: { id: cred.id }, data: { failedAttempts: 0, lockedUntil: null } });
 
   // enforce device limit: allow existing device reuse by name? simpler: create new device, revoke oldest if over limit
   const activeDevices = await prisma.device.findMany({ where: { userId: user.id, revokedAt: null }, orderBy: { lastActiveAt: 'desc' } });
-  let device = activeDevices.find(d => d.deviceName === (body.deviceName?.trim() || 'Cihazım') && d.platform === (body.platform?.trim() || 'web'));
+  let device = activeDevices.find((d: any) => d.deviceName === (body.deviceName?.trim() || 'CihazÄ±m') && d.platform === (body.platform?.trim() || 'web'));
   if (!device) {
     if (activeDevices.length >= config.deviceLimit) {
       // revoke oldest
@@ -138,7 +138,7 @@ authRouter.post('/login', asyncHandler(async (req, res) => {
       await prisma.device.update({ where: { id: oldest.id }, data: { revokedAt: new Date() } });
       await prisma.session.updateMany({ where: { deviceId: oldest.id, revokedAt: null }, data: { revokedAt: new Date() } });
     }
-    device = await prisma.device.create({ data: { userId: user.id, deviceName: body.deviceName?.trim() || 'Cihazım', platform: body.platform?.trim() || 'web' } });
+    device = await prisma.device.create({ data: { userId: user.id, deviceName: body.deviceName?.trim() || 'CihazÄ±m', platform: body.platform?.trim() || 'web' } });
   } else {
     await prisma.device.update({ where: { id: device.id }, data: { lastActiveAt: new Date(), revokedAt: null } });
   }
@@ -155,15 +155,15 @@ authRouter.post('/refresh', asyncHandler(async (req, res) => {
   let payload;
   try { payload = verifyRefresh(refreshToken); } catch { throw new AppError(401, 'INVALID_REFRESH', 'Oturum yenilenemedi.'); }
   const session = await prisma.session.findUnique({ where: { id: payload.sid }, include: { user: true } });
-  if (!session || session.revokedAt || session.userId !== payload.sub) throw new AppError(401, 'INVALID_REFRESH', 'Oturum geçersiz.');
-  if (session.expiresAt < new Date()) throw new AppError(401, 'SESSION_EXPIRED', 'Oturum süresi doldu.');
+  if (!session || session.revokedAt || session.userId !== payload.sub) throw new AppError(401, 'INVALID_REFRESH', 'Oturum geÃ§ersiz.');
+  if (session.expiresAt < new Date()) throw new AppError(401, 'SESSION_EXPIRED', 'Oturum sÃ¼resi doldu.');
   if (session.refreshTokenHash !== sha256(refreshToken)) {
     // token reuse / stolen: revoke session
     await prisma.session.update({ where: { id: session.id }, data: { revokedAt: new Date() } });
-    throw new AppError(401, 'REFRESH_REUSE', 'Oturum güvenlik nedeniyle kapatıldı.');
+    throw new AppError(401, 'REFRESH_REUSE', 'Oturum gÃ¼venlik nedeniyle kapatÄ±ldÄ±.');
   }
   const device = await prisma.device.findUnique({ where: { id: session.deviceId } });
-  if (!device || device.revokedAt) throw new AppError(401, 'DEVICE_REVOKED', 'Cihaz oturumu kapatılmış.');
+  if (!device || device.revokedAt) throw new AppError(401, 'DEVICE_REVOKED', 'Cihaz oturumu kapatÄ±lmÄ±ÅŸ.');
 
   const jti = randomToken(16);
   const newRefresh = signRefresh({ sub: session.userId, sid: session.id, did: session.deviceId, jti });
@@ -179,7 +179,7 @@ authRouter.post('/logout', requireAuth, asyncHandler(async (req: AuthedRequest, 
 
 authRouter.get('/me', requireAuth, asyncHandler(async (req: AuthedRequest, res) => {
   const user = await prisma.user.findUnique({ where: { id: req.auth!.userId }, include: { profile: true } });
-  if (!user) throw new AppError(404, 'NOT_FOUND', 'Kullanıcı bulunamadı.');
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'KullanÄ±cÄ± bulunamadÄ±.');
   res.json({ user: safeUser(user) });
 }));
 
@@ -187,9 +187,9 @@ authRouter.post('/recovery-key/regenerate', requireAuth, asyncHandler(async (req
   const schema = z.object({ password: z.string().min(1) });
   const { password } = schema.parse(req.body);
   const user = await prisma.user.findUnique({ where: { id: req.auth!.userId }, include: { credential: true } });
-  if (!user?.credential) throw new AppError(400, 'NO_CREDENTIAL', 'Hesap bilgisi bulunamadı.');
+  if (!user?.credential) throw new AppError(400, 'NO_CREDENTIAL', 'Hesap bilgisi bulunamadÄ±.');
   const ok = await verifyPassword(user.credential.passwordHash, password);
-  if (!ok) throw new AppError(401, 'INVALID_CREDENTIALS', 'Parola hatalı.');
+  if (!ok) throw new AppError(401, 'INVALID_CREDENTIALS', 'Parola hatalÄ±.');
   const recoveryKey = makeRecoveryKey();
   const recoveryHash = await hashPassword(recoveryKey);
   await prisma.recoveryKey.upsert({
@@ -209,12 +209,12 @@ authRouter.post('/recover', asyncHandler(async (req, res) => {
   });
   const body = schema.parse(req.body);
   const pwIssues = passwordPolicyIssues(body.newPassword);
-  if (pwIssues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikası karşılanmadı.', pwIssues);
+  if (pwIssues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikasÄ± karÅŸÄ±lanmadÄ±.', pwIssues);
   const user = await prisma.user.findUnique({ where: { usernameNorm: normalizeUsername(body.username) }, include: { recoveryKey: true, credential: true } });
   // don't leak which part failed
-  if (!user || !user.recoveryKey || !user.credential) throw new AppError(400, 'RECOVERY_FAILED', 'Kurtarma bilgileri doğrulanamadı.');
+  if (!user || !user.recoveryKey || !user.credential) throw new AppError(400, 'RECOVERY_FAILED', 'Kurtarma bilgileri doÄŸrulanamadÄ±.');
   const ok = await verifyPassword(user.recoveryKey.keyHash, body.recoveryKey.trim().toUpperCase());
-  if (!ok) throw new AppError(400, 'RECOVERY_FAILED', 'Kurtarma bilgileri doğrulanamadı.');
+  if (!ok) throw new AppError(400, 'RECOVERY_FAILED', 'Kurtarma bilgileri doÄŸrulanamadÄ±.');
   const passwordHash = await hashPassword(body.newPassword);
   await prisma.$transaction([
     prisma.userCredential.update({ where: { userId: user.id }, data: { passwordHash, failedAttempts: 0, lockedUntil: null, passwordUpdatedAt: new Date() } }),
@@ -222,5 +222,6 @@ authRouter.post('/recover', asyncHandler(async (req, res) => {
     prisma.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
   ]);
   await prisma.auditLog.create({ data: { actorId: user.id, action: 'auth.recovery.used', targetType: 'user', targetId: user.id, ipAddress: req.ip } });
-  res.json({ ok: true, message: 'Parola güncellendi. Yeni parolanla giriş yapabilirsin.' });
+  res.json({ ok: true, message: 'Parola gÃ¼ncellendi. Yeni parolanla giriÅŸ yapabilirsin.' });
 }));
+
