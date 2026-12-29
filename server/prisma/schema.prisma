@@ -1,0 +1,349 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADULT
+  PARENT
+  CHILD
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum MemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum InvitationType {
+  ADULT_CONTACT
+  CHILD_CONTACT
+  GROUP
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+enum MessageType {
+  TEXT
+  VOICE
+  SYSTEM
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String
+  usernameNorm String   @unique
+  role         UserRole
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  isActive     Boolean  @default(true)
+
+  profile            UserProfile?
+  credential         UserCredential?
+  recoveryKey        RecoveryKey?
+  devices            Device[]
+  sessions           Session[]
+  guardianLinks      GuardianRelationship[] @relation("Guardian")
+  childLinks         GuardianRelationship[] @relation("Child")
+  contactPermissionsAsOwner ContactPermission[] @relation("ContactOwner")
+  contactPermissionsAsContact ContactPermission[] @relation("ContactTarget")
+  sentInvitations    Invitation[] @relation("InvitationCreator")
+  receivedInvitations Invitation[] @relation("InvitationTarget")
+  conversationMembers ConversationMember[]
+  messages           Message[]
+  messageReceipts    MessageReceipt[]
+  pushSubscriptions  PushSubscription[]
+  notificationPreference NotificationPreference?
+  auditLogs          AuditLog[] @relation("AuditActor")
+
+  @@index([role])
+}
+
+model UserProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  displayName String
+  avatarUrl   String?
+  statusText  String?  @default("Hey there! I am using VOYN.")
+  lastSeenAt  DateTime?
+  showLastSeen Boolean @default(true)
+  showOnline   Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserCredential {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  passwordHash String
+  passwordUpdatedAt DateTime @default(now())
+  failedAttempts Int     @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RecoveryKey {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  keyHash   String
+  createdAt DateTime @default(now())
+  usedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Device {
+  id         String   @id @default(cuid())
+  userId     String
+  deviceName String
+  platform   String
+  lastActiveAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  revokedAt  DateTime?
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([userId])
+}
+
+model Session {
+  id               String   @id @default(cuid())
+  userId           String
+  deviceId         String
+  refreshTokenHash String   @unique
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  revokedAt        DateTime?
+  lastUsedAt       DateTime @default(now())
+  ipAddress        String?
+  userAgent        String?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deviceId])
+}
+
+model GuardianRelationship {
+  id         String   @id @default(cuid())
+  guardianId String
+  childId    String
+  createdAt  DateTime @default(now())
+
+  guardian User @relation("Guardian", fields: [guardianId], references: [id], onDelete: Cascade)
+  child    User @relation("Child", fields: [childId], references: [id], onDelete: Cascade)
+
+  @@unique([guardianId, childId])
+  @@index([childId])
+}
+
+model ContactPermission {
+  id         String   @id @default(cuid())
+  ownerId    String
+  contactId  String
+  createdById String
+  createdAt  DateTime @default(now())
+  revokedAt  DateTime?
+
+  owner   User @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  contact User @relation("ContactTarget", fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@index([contactId])
+  @@unique([ownerId, contactId, revokedAt])
+}
+
+model Invitation {
+  id            String           @id @default(cuid())
+  tokenHash     String           @unique
+  type          InvitationType
+  status        InvitationStatus @default(PENDING)
+  createdById   String
+  targetUserId  String?
+  targetChildId String?
+  conversationId String?
+  maxUses       Int              @default(1)
+  usedCount     Int              @default(0)
+  expiresAt     DateTime
+  createdAt     DateTime         @default(now())
+  respondedAt   DateTime?
+  note          String?
+
+  createdBy   User          @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  targetUser  User?         @relation("InvitationTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([createdById])
+  @@index([status, expiresAt])
+}
+
+model Conversation {
+  id        String           @id @default(cuid())
+  type      ConversationType
+  title     String?
+  createdById String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  lastMessageAt DateTime?
+
+  members     ConversationMember[]
+  messages    Message[]
+  invitations Invitation[]
+  group       Group?
+
+  @@index([updatedAt])
+}
+
+model ConversationMember {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  role           MemberRole @default(MEMBER)
+  joinedAt       DateTime  @default(now())
+  mutedUntil     DateTime?
+  archivedAt     DateTime?
+  lastReadAt     DateTime?
+  isPinned       Boolean   @default(false)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  senderId       String
+  type           MessageType @default(TEXT)
+  body           String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  clientMessageId String?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  receipts     MessageReceipt[]
+  voiceAttachment VoiceAttachment?
+
+  @@index([conversationId, createdAt])
+  @@unique([senderId, clientMessageId])
+}
+
+model MessageReceipt {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  deliveredAt DateTime?
+  readAt    DateTime?
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId])
+}
+
+model Group {
+  id             String @id @default(cuid())
+  conversationId String @unique
+  name           String
+  description    String?
+  avatarUrl      String?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model GroupInvitation {
+  id            String           @id @default(cuid())
+  groupConversationId String
+  createdById   String
+  targetUserId  String
+  status        InvitationStatus @default(PENDING)
+  requiresGuardianApproval Boolean @default(false)
+  guardianApprovedBy String?
+  createdAt     DateTime @default(now())
+  respondedAt   DateTime?
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  deviceId  String?
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model NotificationPreference {
+  id               String  @id @default(cuid())
+  userId           String  @unique
+  pushEnabled      Boolean @default(true)
+  soundEnabled     Boolean @default(true)
+  showPreview      Boolean @default(true)
+  muteAll          Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VoiceAttachment {
+  id        String @id @default(cuid())
+  messageId String @unique
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  durationMs Int?
+  storagePath String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  targetType String?
+  targetId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}

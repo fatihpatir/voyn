@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+server/.env
+client/.env
+server/uploads/
+*.log
+.DS_Store
+Thumbs.db
+client/dist/
+server/dist/
+.prisma/
