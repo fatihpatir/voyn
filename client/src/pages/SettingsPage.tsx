@@ -3,6 +3,15 @@ import { Link } from 'react-router-dom';
 import { api, authApi } from '../lib/api';
 import { useSession } from '../lib/session';
 
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+
 export default function SettingsPage() {
   const { user, refreshMe } = useSession();
   const [devices, setDevices] = useState<any[]>([]);
@@ -124,7 +133,27 @@ export default function SettingsPage() {
             <button onClick={revokeOthers} className="px-4 py-2 rounded-xl bg-[#1C2540] hover:bg-[#263055] text-sm">Diğer tüm cihazlardan çıkış yap</button>
           </Card>
 
-          <Card title="Bildirim ayarları">
+          <Card title="Bildirimler">
+            <div className="space-y-3">
+              <div className="text-sm text-[#AAB4C8]">Durum: {typeof Notification !== 'undefined' ? Notification.permission : 'desteklenmiyor'}</div>
+              <button onClick={async () => {
+                try {
+                  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('Bu cihaz/tarayıcı push bildirim desteklemiyor.'); return; }
+                  const perm = await Notification.requestPermission();
+                  if (perm !== 'granted') { alert('Bildirim izni verilmedi.'); return; }
+                  const reg = await navigator.serviceWorker.ready;
+                  const vapid = (import.meta as any).env?.VITE_VAPID_PUBLIC_KEY || 'BOICbH6tcykFtOY2gbpOmld3BZwTL1aGrxNNiUoC_KQPqdWN4AgDuouoSlumbVRGm4M0HUAfwkgFhWaCtbOcSNI';
+                  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapid) });
+                  const json = sub.toJSON() as any;
+                  await api('/push/subscribe', { method: 'POST', body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }) });
+                  alert('Bildirimler açıldı.');
+                } catch (e:any) { alert('Hata: ' + (e?.message || e)); }
+              }} className="btn-primary">Bildirimleri aç</button>
+              <p className="text-xs text-[#AAB4C8]">iPhone’da ana ekrana ekleyip oradan açman gerekir.</p>
+            </div>
+          </Card>
+
+      <Card title="Bildirim ayarları">
             {prefs ? (
               <div className="space-y-3">
                 <Toggle label="Push bildirimleri" checked={!!prefs.pushEnabled} onChange={v=>savePrefs({pushEnabled:v})} />
