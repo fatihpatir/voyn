@@ -10,5 +10,6 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Geçersiz veri.', details: err.flatten() } });
   }
   console.error('[error]', err);
-  return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Beklenmeyen bir hata oluştu.' } });
+  const msg = err instanceof Error ? err.message : String(err);
+  return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Beklenmeyen bir hata oluştu.', debug: msg } });
 }
