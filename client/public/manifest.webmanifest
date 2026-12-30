@@ -2,12 +2,12 @@
   "name": "VOYN",
   "short_name": "VOYN",
   "description": "Private conversations. Closer connections.",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#101525",
   "theme_color": "#101525",
   "lang": "tr",
   "icons": [
-    { "src": "/voyn-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./voyn-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

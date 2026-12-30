@@ -23,7 +23,13 @@ export function emitToUsers(userIds: string[], event: string, payload: unknown) 
 
 export function initSocket(server: HttpServer) {
   io = new IOServer(server, {
-    cors: { origin: config.clientOrigin, credentials: true },
+    cors: {
+      origin(origin, cb) {
+        if (!origin || config.clientOrigins.includes(origin)) return cb(null, true);
+        return cb(null, false);
+      },
+      credentials: true,
+    },
   });
 
   io.use(async (socket, next) => {

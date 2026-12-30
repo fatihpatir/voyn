@@ -6,10 +6,13 @@ function req(name: string, fallback?: string): string {
   return v;
 }
 
+const defaultOrigins = ['http://localhost:5173', 'https://fatihpatir.github.io'];
+const envOrigins = (process.env.CLIENT_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? '').split(',').map(s => s.trim()).filter(Boolean);
+
 export const config = {
   port: Number(process.env.PORT ?? 4000),
   nodeEnv: process.env.NODE_ENV ?? 'development',
-  clientOrigin: process.env.CLIENT_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5173',
+  clientOrigins: Array.from(new Set([...defaultOrigins, ...envOrigins])),
   databaseUrl: req('DATABASE_URL', 'postgresql://postgres:postgres@localhost:5432/voyn?schema=public'),
   jwtAccessSecret: req('JWT_ACCESS_SECRET', 'dev-access-secret-change-me'),
   jwtRefreshSecret: req('JWT_REFRESH_SECRET', 'dev-refresh-secret-change-me'),
