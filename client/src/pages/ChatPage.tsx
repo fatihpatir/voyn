@@ -10,6 +10,15 @@ const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api'
 type Contact = { userId: string; username: string; displayName: string; conversationId: string | null; lastMessageAt: string; lastMessage: string | null };
 type ReqItem = { id: string; userId: string; username: string; displayName?: string; createdAt: string };
 
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+
 export default function ChatPage() {
   const { user, logout } = useSession();
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
@@ -51,7 +60,20 @@ export default function ChatPage() {
     } catch (e: any) { setError(e.message); }
   }
 
-  useEffect(() => { loadAll(); }, []);
+  async function setupPush() {
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return;
+      const reg = await navigator.serviceWorker.ready;
+      const vapid = import.meta.env.VITE_VAPID_PUBLIC_KEY || 'BOICbH6tcykFtOY2gbpOmld3BZwTL1aGrxNNiUoC_KQPqdWN4AgDuouoSlumbVRGm4M0HUAfwkgFhWaCtbOcSNI';
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapid) });
+      const json = sub.toJSON() as any;
+      await api('/push/subscribe', { method: 'POST', body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }) });
+    } catch {}
+  }
+
+  useEffect(() => { loadAll(); setupPush(); }, []);
   useEffect(() => { if (activeId) loadMessages(activeId); else setMessages([]); }, [activeId]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 

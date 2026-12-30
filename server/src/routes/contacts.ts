@@ -6,6 +6,7 @@ import { AppError } from '../utils/errors.js';
 import { requireAuth, AuthedRequest } from '../middleware/auth.js';
 import { normalizeUsername } from '../utils/crypto.js';
 import { emitToUsers } from '../socket.js';
+import { sendPushToUser } from '../utils/push.js';
 
 export const contactsRouter = Router();
 contactsRouter.use(requireAuth);
@@ -31,12 +32,12 @@ contactsRouter.post('/requests', asyncHandler(async (req: AuthedRequest, res) =>
     if (existing.status === 'ACCEPTED') return res.json({ ok: true, alreadyAccepted: true });
     if (existing.status === 'PENDING') return res.json({ ok: true, alreadyPending: true });
     const updated = await prisma.contactRequest.update({ where: { id: existing.id }, data: { status: 'PENDING', respondedAt: null, createdAt: new Date() } });
-    emitToUsers([target.id], 'contact:request', { requestId: updated.id, fromUserId: me });
+    emitToUsers([target.id], 'contact:request', { requestId: updated.id, fromUserId: me }); void sendPushToUser(target.id, { title: 'VOYN', body: 'Yeni voyn isteğin var.', url: '/' });
     return res.status(201).json({ ok: true, requestId: updated.id });
   }
 
   const request = await prisma.contactRequest.create({ data: { fromUserId: me, toUserId: target.id } });
-  emitToUsers([target.id], 'contact:request', { requestId: request.id, fromUserId: me });
+  emitToUsers([target.id], 'contact:request', { requestId: request.id, fromUserId: me }); void sendPushToUser(target.id, { title: 'VOYN', body: 'Yeni voyn isteğin var.', url: '/' });
   res.status(201).json({ ok: true, requestId: request.id });
 }));
 

@@ -6,6 +6,7 @@ import { AppError } from '../utils/errors.js';
 import { requireAuth, AuthedRequest } from '../middleware/auth.js';
 import { normalizeUsername } from '../utils/crypto.js';
 import { emitToUsers } from '../socket.js';
+import { sendPushToUser } from '../utils/push.js';
 
 export const conversationsRouter = Router();
 conversationsRouter.use(requireAuth);
@@ -256,6 +257,10 @@ conversationsRouter.post('/:id/messages', asyncHandler(async (req: AuthedRequest
   };
 
   emitToUsers(members.map((m: any) => m.userId), 'message:new', payload);
+  // push to others
+  for (const o of others) {
+    void sendPushToUser(o.userId, { title: payload.senderName || 'VOYN', body: payload.type === 'VOICE' ? '🎤 Sesli mesaj' : (payload.body || 'Yeni mesaj'), url: '/' });
+  }
   res.status(201).json({ message: payload });
 }));
 
