@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
 import { useSession } from '../lib/session';
 import { api, getAccessToken } from '../lib/api';
@@ -199,7 +200,11 @@ export default function ChatPage() {
                 <div className="text-xs text-[#AAB4C8]">@{user?.username}</div>
               </div>
             </div>
-            <button onClick={() => setShowAdd(v => !v)} className="px-3 py-2 rounded-xl bg-[#8B5CF6] text-white text-sm font-medium">+ Ekle</button>
+            <div className="flex items-center gap-2">
+              <button onClick={() => { const t=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=t; localStorage.setItem('voyn_theme',t); }} className="px-2 py-2 rounded-xl bg-[#1C2540] text-sm" title="Tema">◐</button>
+              <Link to="/settings" className="px-2 py-2 rounded-xl bg-[#1C2540] text-sm" title="Ayarlar">⚙</Link>
+              <button onClick={() => setShowAdd(v => !v)} className="px-3 py-2 rounded-xl bg-[#8B5CF6] text-white text-sm font-medium">+ Ekle</button>
+            </div>
           </div>
           {error && <div className="mt-3 text-xs text-[#F87171] bg-[#F87171]/10 rounded-lg px-3 py-2">{error}</div>}
           {notice && <div className="mt-3 text-xs text-[#34D399] bg-[#34D399]/10 rounded-lg px-3 py-2">{notice}</div>}

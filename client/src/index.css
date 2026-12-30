@@ -11,6 +11,13 @@
   --danger: #F87171;
   --success: #34D399;
 }
+:root[data-theme="light"] {
+  --bg: #F6F7FB;
+  --bg2: #FFFFFF;
+  --card: #FFFFFF;
+  --text: #111827;
+  --muted: #6B7280;
+}
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -25,3 +32,14 @@ input, textarea, button { font: inherit; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #33406a; border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }
+/* light theme overrides (simple) */
+:root[data-theme="light"] body { background: #F6F7FB; color: #111827; }
+:root[data-theme="light"] .bg-\[\#101525\] { background-color: #F6F7FB !important; }
+:root[data-theme="light"] .bg-\[\#141a2d\] { background-color: #FFFFFF !important; }
+:root[data-theme="light"] .bg-\[\#202A45\] { background-color: #FFFFFF !important; }
+:root[data-theme="light"] .bg-\[\#1C2540\] { background-color: #EEF2FF !important; }
+:root[data-theme="light"] .bg-\[\#18203a\] { background-color: #F3F4F6 !important; }
+:root[data-theme="light"] .text-\[\#F8FAFC\] { color: #111827 !important; }
+:root[data-theme="light"] .text-\[\#AAB4C8\] { color: #6B7280 !important; }
+:root[data-theme="light"] .border-white\/5 { border-color: rgba(0,0,0,0.08) !important; }
+:root[data-theme="light"] .input { background:#FFFFFF !important; color:#111827 !important; border-color: rgba(0,0,0,0.12) !important; }
