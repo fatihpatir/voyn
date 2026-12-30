@@ -15,6 +15,7 @@ import { guardianRouter } from './routes/guardian.js';
 import { conversationsRouter } from './routes/conversations.js';
 import { uploadsRouter } from './routes/uploads.js';
 import { pushRouter } from './routes/push.js';
+import { contactsRouter } from './routes/contacts.js';
 import { initSocket } from './socket.js';
 
 async function main() {
@@ -45,6 +46,7 @@ async function main() {
   app.use('/api/conversations', conversationsRouter);
   app.use('/api/uploads', uploadsRouter);
   app.use('/api/push', pushRouter);
+  app.use('/api/contacts', contactsRouter);
 
   // Serve client in production
   const clientDist = path.resolve(process.cwd(), '../client/dist');

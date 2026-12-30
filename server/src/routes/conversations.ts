@@ -125,6 +125,20 @@ conversationsRouter.post('/direct', asyncHandler(async (req: AuthedRequest, res)
     return res.json({ conversation: { id: existing.id } });
   }
 
+  // Simple mode: require accepted contact request for normal users
+  if (me.role !== 'CHILD' && other.role !== 'CHILD') {
+    const accepted = await prisma.contactRequest.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { fromUserId: me.id, toUserId: other.id },
+          { fromUserId: other.id, toUserId: me.id },
+        ],
+      },
+    });
+    if (!accepted) throw new AppError(403, 'CONTACT_NOT_ACCEPTED', 'Önce voyn isteği gönderip onaylanmasını beklemelisin.');
+  }
+
   const conv = await prisma.conversation.create({
     data: {
       type: 'DIRECT',
@@ -257,3 +271,26 @@ conversationsRouter.post('/:id/read', asyncHandler(async (req: AuthedRequest, re
 }));
 
 
+
+conversationsRouter.delete('/:id/messages/:messageId', asyncHandler(async (req: AuthedRequest, res) => {
+  const conversationId = String(req.params.id);
+  const messageId = String(req.params.messageId);
+  await assertMember(conversationId, req.auth!.userId);
+  const msg = await prisma.message.findUnique({ where: { id: messageId } });
+  if (!msg || msg.conversationId !== conversationId) throw new AppError(404, 'NOT_FOUND', 'Mesaj bulunamadı.');
+  if (msg.senderId !== req.auth!.userId) throw new AppError(403, 'FORBIDDEN', 'Sadece kendi mesajını silebilirsin.');
+  await prisma.message.update({ where: { id: messageId }, data: { deletedAt: new Date(), body: null } });
+  const members = await prisma.conversationMember.findMany({ where: { conversationId } });
+  emitToUsers(members.map((m: any) => m.userId), 'message:deleted', { conversationId, messageId });
+  res.json({ ok: true });
+}));
+
+conversationsRouter.delete('/:id/messages', asyncHandler(async (req: AuthedRequest, res) => {
+  const conversationId = String(req.params.id);
+  await assertMember(conversationId, req.auth!.userId);
+  await prisma.message.deleteMany({ where: { conversationId } });
+  await prisma.conversation.update({ where: { id: conversationId }, data: { lastMessageAt: null } }).catch(() => null);
+  const members = await prisma.conversationMember.findMany({ where: { conversationId } });
+  emitToUsers(members.map((m: any) => m.userId), 'conversation:cleared', { conversationId });
+  res.json({ ok: true });
+}));

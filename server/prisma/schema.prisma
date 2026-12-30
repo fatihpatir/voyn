@@ -37,6 +37,13 @@ enum InvitationStatus {
   CANCELLED
 }
 
+enum ContactRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
 enum MessageType {
   TEXT
   VOICE
@@ -63,6 +70,8 @@ model User {
   contactPermissionsAsContact ContactPermission[] @relation("ContactTarget")
   sentInvitations    Invitation[] @relation("InvitationCreator")
   receivedInvitations Invitation[] @relation("InvitationTarget")
+  sentContactRequests     ContactRequest[] @relation("ContactRequestFrom")
+  receivedContactRequests ContactRequest[] @relation("ContactRequestTo")
   conversationMembers ConversationMember[]
   messages           Message[]
   messageReceipts    MessageReceipt[]
@@ -198,6 +207,22 @@ model Invitation {
 
   @@index([createdById])
   @@index([status, expiresAt])
+}
+
+model ContactRequest {
+  id         String               @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  status     ContactRequestStatus @default(PENDING)
+  createdAt  DateTime             @default(now())
+  respondedAt DateTime?
+
+  fromUser User @relation("ContactRequestFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("ContactRequestTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([toUserId, status])
+  @@index([fromUserId, status])
+  @@unique([fromUserId, toUserId])
 }
 
 model Conversation {
