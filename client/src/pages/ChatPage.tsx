@@ -42,6 +42,8 @@ export default function ChatPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [tab, setTab] = useState<'sohbetler' | 'istekler'>('sohbetler');
   const [aliases, setAliases] = useState<Record<string,string>>({});
+  const [showInfo, setShowInfo] = useState(false);
+  const [showTheme, setShowTheme] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -82,6 +84,7 @@ export default function ChatPage() {
     } catch {}
   }
 
+  function applyTheme(t: string) { document.documentElement.dataset.theme = t; localStorage.setItem('voyn_theme', t); setShowTheme(false); }
   useEffect(() => { loadAll(); setupPush(); if (user?.id) setAliases(loadAliases(user.id)); }, []);
   useEffect(() => { if (activeId) loadMessages(activeId); else setMessages([]); }, [activeId]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
@@ -200,10 +203,18 @@ export default function ChatPage() {
                 <div className="text-xs text-[#AAB4C8]">@{user?.username}</div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button onClick={() => { const t=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=t; localStorage.setItem('voyn_theme',t); }} className="px-2 py-2 rounded-xl bg-[#1C2540] text-sm" title="Tema">◐</button>
+            <div className="flex items-center gap-2 relative">
+              <button onClick={() => setShowTheme(v=>!v)} className="px-2 py-2 rounded-xl bg-[#1C2540] text-sm" title="Tema">◐</button>
+              <button onClick={() => setShowInfo(true)} className="px-2 py-2 rounded-xl bg-[#1C2540] text-sm" title="Bilgi">i</button>
               <Link to="/settings" className="px-2 py-2 rounded-xl bg-[#1C2540] text-sm" title="Ayarlar">⚙</Link>
               <button onClick={() => setShowAdd(v => !v)} className="px-3 py-2 rounded-xl bg-[#8B5CF6] text-white text-sm font-medium">+ Ekle</button>
+              {showTheme && (
+                <div className="absolute right-0 top-12 z-20 bg-[#202A45] border border-white/10 rounded-2xl p-2 shadow-xl w-40">
+                  {[['dark','Koyu'],['light','Açık'],['pink','Pembe'],['blue','Mavi'],['gold','Altın'],['black','Siyah']].map(([k,label]) => (
+                    <button key={k} onClick={() => applyTheme(k)} className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 text-sm">{label}</button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           {error && <div className="mt-3 text-xs text-[#F87171] bg-[#F87171]/10 rounded-lg px-3 py-2">{error}</div>}
@@ -335,6 +346,21 @@ export default function ChatPage() {
           </>
         )}
       </main>
+
+      {showInfo && (
+        <div className="fixed inset-0 z-30 bg-black/50 flex items-center justify-center p-4" onClick={() => setShowInfo(false)}>
+          <div className="w-full max-w-sm bg-[#202A45] border border-white/10 rounded-3xl p-6 text-center" onClick={e=>e.stopPropagation()}>
+            <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#2DD4BF] flex items-center justify-center text-2xl font-black">V</div>
+            <div className="text-2xl font-bold">VOYN</div>
+            <div className="text-[#AAB4C8] mt-1">Naber Voyn?</div>
+            <p className="text-sm text-[#AAB4C8] mt-4">Basit, hızlı ve özel mesajlaşma.</p>
+            <div className="mt-6 pt-4 border-t border-white/10">
+              <a href="https://fatihpatir.github.io/web/" target="_blank" rel="noreferrer" className="text-[#2DD4BF] font-medium hover:underline">Fatih PATIR</a>
+            </div>
+            <button onClick={() => setShowInfo(false)} className="mt-5 w-full py-3 rounded-xl bg-[#1C2540] hover:bg-[#263055]">Kapat</button>
+          </div>
+        </div>
+      )}
 
       <style>{`
         .input { width:100%; padding:0.85rem 1rem; border-radius:0.9rem; background:#101525; border:1px solid rgba(255,255,255,0.08); color:#F8FAFC; outline:none; }

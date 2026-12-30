@@ -1,12 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="VOYN logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="VOYN">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#8B5CF6"/>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B2140"/>
+      <stop offset="100%" stop-color="#0E1324"/>
+    </linearGradient>
+    <linearGradient id="v" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A78BFA"/>
       <stop offset="100%" stop-color="#2DD4BF"/>
     </linearGradient>
+    <radialGradient id="glow" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
   </defs>
-  <rect width="128" height="128" rx="32" fill="#101525"/>
-  <path d="M34 38 L50 90 L64 58 L78 90 L94 38" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="64" cy="58" r="5" fill="#F8FAFC"/>
-  <path d="M28 98 H100" stroke="#2DD4BF" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <circle cx="170" cy="150" r="170" fill="url(#glow)"/>
+  <circle cx="390" cy="390" r="120" fill="#2DD4BF" fill-opacity="0.08"/>
+  <g filter="url(#soft)">
+    <path d="M145 165 L210 350 L256 245 L302 350 L367 165" fill="none" stroke="url(#v)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="256" cy="245" r="14" fill="#F8FAFC"/>
+  </g>
+  <path d="M150 392 H362" stroke="#A78BFA" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
+  <circle cx="256" cy="392" r="5" fill="#2DD4BF" opacity="0.9"/>
 </svg>

@@ -43,3 +43,44 @@ input, textarea, button { font: inherit; }
 :root[data-theme="light"] .text-\[\#AAB4C8\] { color: #6B7280 !important; }
 :root[data-theme="light"] .border-white\/5 { border-color: rgba(0,0,0,0.08) !important; }
 :root[data-theme="light"] .input { background:#FFFFFF !important; color:#111827 !important; border-color: rgba(0,0,0,0.12) !important; }
+/* extra themes */
+:root[data-theme="pink"] body { background:#1a1020; color:#FDF2F8; }
+:root[data-theme="pink"] .bg-\[\#101525\]{ background-color:#1a1020 !important; }
+:root[data-theme="pink"] .bg-\[\#141a2d\]{ background-color:#24132a !important; }
+:root[data-theme="pink"] .bg-\[\#202A45\]{ background-color:#2d1835 !important; }
+:root[data-theme="pink"] .bg-\[\#1C2540\]{ background-color:#3a1f42 !important; }
+:root[data-theme="pink"] .bg-\[\#18203a\]{ background-color:#2a1630 !important; }
+:root[data-theme="pink"] .text-\[\#AAB4C8\]{ color:#D8B4D8 !important; }
+:root[data-theme="pink"] .bg-\[\#8B5CF6\]{ background-color:#EC4899 !important; }
+:root[data-theme="pink"] .text-\[\#8B5CF6\]{ color:#F472B6 !important; }
+:root[data-theme="pink"] .border-white\/5{ border-color: rgba(255,255,255,0.08) !important; }
+
+:root[data-theme="blue"] body { background:#0A1628; color:#EFF6FF; }
+:root[data-theme="blue"] .bg-\[\#101525\]{ background-color:#0A1628 !important; }
+:root[data-theme="blue"] .bg-\[\#141a2d\]{ background-color:#10203A !important; }
+:root[data-theme="blue"] .bg-\[\#202A45\]{ background-color:#162A4A !important; }
+:root[data-theme="blue"] .bg-\[\#1C2540\]{ background-color:#1B345C !important; }
+:root[data-theme="blue"] .bg-\[\#18203a\]{ background-color:#13243F !important; }
+:root[data-theme="blue"] .text-\[\#AAB4C8\]{ color:#9FB7D9 !important; }
+:root[data-theme="blue"] .bg-\[\#8B5CF6\]{ background-color:#3B82F6 !important; }
+:root[data-theme="blue"] .text-\[\#8B5CF6\]{ color:#60A5FA !important; }
+
+:root[data-theme="gold"] body { background:#17140F; color:#FFF8E7; }
+:root[data-theme="gold"] .bg-\[\#101525\]{ background-color:#17140F !important; }
+:root[data-theme="gold"] .bg-\[\#141a2d\]{ background-color:#211C14 !important; }
+:root[data-theme="gold"] .bg-\[\#202A45\]{ background-color:#2A2318 !important; }
+:root[data-theme="gold"] .bg-\[\#1C2540\]{ background-color:#3A2F1A !important; }
+:root[data-theme="gold"] .bg-\[\#18203a\]{ background-color:#241E15 !important; }
+:root[data-theme="gold"] .text-\[\#AAB4C8\]{ color:#D6C7A1 !important; }
+:root[data-theme="gold"] .bg-\[\#8B5CF6\]{ background-color:#D4A017 !important; }
+:root[data-theme="gold"] .text-\[\#8B5CF6\]{ color:#F2C14E !important; }
+
+:root[data-theme="black"] body { background:#050505; color:#F5F5F5; }
+:root[data-theme="black"] .bg-\[\#101525\]{ background-color:#050505 !important; }
+:root[data-theme="black"] .bg-\[\#141a2d\]{ background-color:#0E0E0E !important; }
+:root[data-theme="black"] .bg-\[\#202A45\]{ background-color:#161616 !important; }
+:root[data-theme="black"] .bg-\[\#1C2540\]{ background-color:#1F1F1F !important; }
+:root[data-theme="black"] .bg-\[\#18203a\]{ background-color:#121212 !important; }
+:root[data-theme="black"] .text-\[\#AAB4C8\]{ color:#A3A3A3 !important; }
+:root[data-theme="black"] .bg-\[\#8B5CF6\]{ background-color:#6D6D6D !important; }
+:root[data-theme="black"] .text-\[\#8B5CF6\]{ color:#E5E5E5 !important; }
