@@ -10,6 +10,13 @@ const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api'
 type Contact = { userId: string; username: string; displayName: string; conversationId: string | null; lastMessageAt: string; lastMessage: string | null };
 type ReqItem = { id: string; userId: string; username: string; displayName?: string; createdAt: string };
 
+function loadAliases(myId?: string) {
+  try { return JSON.parse(localStorage.getItem('voyn_aliases_' + (myId||'')) || '{}') as Record<string,string>; } catch { return {}; }
+}
+function saveAliases(myId: string, data: Record<string,string>) {
+  localStorage.setItem('voyn_aliases_' + myId, JSON.stringify(data));
+}
+
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -33,6 +40,7 @@ export default function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [tab, setTab] = useState<'sohbetler' | 'istekler'>('sohbetler');
+  const [aliases, setAliases] = useState<Record<string,string>>({});
   const socketRef = useRef<Socket | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -73,7 +81,7 @@ export default function ChatPage() {
     } catch {}
   }
 
-  useEffect(() => { loadAll(); setupPush(); }, []);
+  useEffect(() => { loadAll(); setupPush(); if (user?.id) setAliases(loadAliases(user.id)); }, []);
   useEffect(() => { if (activeId) loadMessages(activeId); else setMessages([]); }, [activeId]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
@@ -241,10 +249,10 @@ export default function ChatPage() {
               {contacts.map(c => (
                 <button key={c.userId} onClick={() => openContact(c)} className={`w-full text-left p-4 border-b border-white/5 hover:bg-white/5 ${activeId && c.conversationId === activeId ? 'bg-[#202A45]' : ''}`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-[#1C2540] flex items-center justify-center text-[#8B5CF6] font-semibold shrink-0">{(c.displayName || c.username).slice(0,1).toUpperCase()}</div>
+                    <div className="w-11 h-11 rounded-full bg-[#1C2540] flex items-center justify-center text-[#8B5CF6] font-semibold shrink-0">{(aliases[c.userId] || c.displayName || c.username).slice(0,1).toUpperCase()}</div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="font-medium truncate">{c.displayName || c.username}</div>
+                        <div className="font-medium truncate">{aliases[c.userId] || c.displayName || c.username}</div>
                         <div className="text-[11px] text-[#AAB4C8] shrink-0">{c.lastMessageAt ? timeLabel(c.lastMessageAt) : ''}</div>
                       </div>
                       <div className="text-sm text-[#AAB4C8] truncate">@{c.username}{c.lastMessage ? ` · ${c.lastMessage}` : ''}</div>
@@ -275,12 +283,15 @@ export default function ChatPage() {
           <>
             <div className="h-16 px-4 border-b border-white/5 flex items-center gap-3 bg-[#141a2d]">
               <button onClick={() => setActiveId(null)} className="md:hidden px-2 py-2 rounded-lg hover:bg-white/5">←</button>
-              <div className="w-10 h-10 rounded-full bg-[#202A45] flex items-center justify-center text-[#8B5CF6] font-semibold">{active.title.slice(0,1).toUpperCase()}</div>
+              {(() => { const c = contacts.find(x => x.conversationId === activeId); const shown = c ? (aliases[c.userId] || c.displayName || c.username) : active.title; return (<>
+              <div className="w-10 h-10 rounded-full bg-[#202A45] flex items-center justify-center text-[#8B5CF6] font-semibold">{shown.slice(0,1).toUpperCase()}</div>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold truncate">{active.title}</div>
-                <div className="text-xs text-[#AAB4C8] truncate">özel sohbet</div>
+                <div className="font-semibold truncate">{shown}</div>
+                <div className="text-xs text-[#AAB4C8] truncate">{c ? '@'+c.username : 'özel sohbet'}</div>
               </div>
-              <button onClick={clearConversation} className="px-3 py-2 rounded-xl bg-[#1C2540] hover:bg-[#263055] text-xs text-[#F87171]">Sohbeti temizle</button>
+              {c && <button onClick={() => { const v = prompt('Bu kişi için isim (boş = varsayılan)', aliases[c.userId] || c.displayName || c.username); if (v===null) return; const next = { ...aliases }; const t=v.trim(); if(t) next[c.userId]=t; else delete next[c.userId]; setAliases(next); if(user?.id) saveAliases(user.id,next); }} className="px-2 py-2 rounded-xl bg-[#1C2540] hover:bg-[#263055] text-xs">İsim</button>}
+              </>); })()}
+              <button onClick={clearConversation} className="px-3 py-2 rounded-xl bg-[#1C2540] hover:bg-[#263055] text-xs text-[#F87171]">Temizle</button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
