@@ -107,3 +107,19 @@ a { color: inherit; }
 :root[data-theme="black"] .bg-\[\#8B5CF6\]{ background-color:#6D6D6D !important; }
 :root[data-theme="black"] .text-\[\#8B5CF6\]{ color:#E5E5E5 !important; }
 .btn-primary { padding:0.75rem 1rem; border-radius:0.8rem; background:var(--accent); color:white; font-weight:600; border:0; }
+/* stronger theme bases */
+:root[data-theme="dark"] { --bg:#0f121a; --bg2:#171b26; --card:#1c2230; --line:rgba(255,255,255,0.08); --text:#f3f4f6; --muted:#9aa3b5; --accent:#7c6cf0; --accent2:#4fb7a5; }
+:root[data-theme="light"] { --bg:#f7f7f8; --bg2:#ffffff; --card:#ffffff; --line:rgba(17,24,39,0.10); --text:#1f2937; --muted:#6b7280; --accent:#6d5ef0; --accent2:#3aa892; }
+:root[data-theme="pink"] { --bg:#2a1423; --bg2:#3a1b30; --card:#441f38; --line:rgba(255,255,255,0.10); --text:#fff5fa; --muted:#f0cfe0; --accent:#ec4899; --accent2:#f9a8d4; }
+:root[data-theme="blue"] { --bg:#0d1b2f; --bg2:#132742; --card:#183152; --line:rgba(255,255,255,0.10); --text:#eff6ff; --muted:#bfd3ee; --accent:#3b82f6; --accent2:#7dd3fc; }
+
+:root[data-theme="light"] body, :root[data-theme="light"]{ background:#f7f7f8 !important; color:#1f2937 !important; }
+:root[data-theme="pink"] body, :root[data-theme="pink"]{ background:#2a1423 !important; color:#fff5fa !important; }
+:root[data-theme="blue"] body, :root[data-theme="blue"]{ background:#0d1b2f !important; color:#eff6ff !important; }
+:root[data-theme="dark"] body, :root[data-theme="dark"]{ background:#0f121a !important; color:#f3f4f6 !important; }
+
+:root[data-theme="pink"] .bg-\[\#1C2540\], :root[data-theme="pink"] .bg-\[\#18203a\], :root[data-theme="pink"] .bg-\[\#202A45\], :root[data-theme="pink"] .bg-\[\#141a2d\], :root[data-theme="pink"] .bg-\[\#101525\] { background-color: var(--bg2) !important; }
+:root[data-theme="blue"] .bg-\[\#1C2540\], :root[data-theme="blue"] .bg-\[\#18203a\], :root[data-theme="blue"] .bg-\[\#202A45\], :root[data-theme="blue"] .bg-\[\#141a2d\], :root[data-theme="blue"] .bg-\[\#101525\] { background-color: var(--bg2) !important; }
+:root[data-theme="pink"] .text-\[\#AAB4C8\], :root[data-theme="blue"] .text-\[\#AAB4C8\] { color: var(--muted) !important; }
+:root[data-theme="pink"] .text-\[\#8B5CF6\], :root[data-theme="blue"] .text-\[\#8B5CF6\] { color: var(--accent) !important; }
+:root[data-theme="pink"] .bg-\[\#8B5CF6\], :root[data-theme="blue"] .bg-\[\#8B5CF6\] { background-color: var(--accent) !important; }

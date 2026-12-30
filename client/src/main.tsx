@@ -5,8 +5,8 @@ import './index.css'
 import App from './App'
 import { SessionProvider } from './lib/session'
 
-const savedTheme = localStorage.getItem('voyn_theme');
-if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+const savedTheme = localStorage.getItem('voyn_theme') || 'dark';
+document.documentElement.dataset.theme = savedTheme;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

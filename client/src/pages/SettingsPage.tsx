@@ -94,7 +94,7 @@ export default function SettingsPage() {
               <p className="text-sm text-[#AAB4C8]">Profil, güvenlik, cihazlar ve bildirimler.</p>
             </div>
           </div>
-          <div className="text-sm text-[#AAB4C8]">@{user?.username} · {user?.role}</div>
+          <div className="text-sm text-[#AAB4C8]">@{user?.username}</div>
         </div>
 
         {err && <div className="p-3 rounded-xl bg-[#F87171]/10 text-[#F87171] border border-[#F87171]/20">{err}</div>}
