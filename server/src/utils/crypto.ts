@@ -31,7 +31,9 @@ export function isValidUsername(username: string): boolean {
 
 export function passwordPolicyIssues(password: string): string[] {
   const issues: string[] = [];
-  if (password.length < 8) issues.push('En az 8 karakter olmalı.');
+  // Simple PIN mode (easy for school/friends use): 6 digits
+  if (/^\d{6}$/.test(password)) return [];
+  if (password.length < 8) issues.push('En az 8 karakter olmalı (veya 6 haneli PIN).');
   if (!/[A-Z]/.test(password)) issues.push('En az bir büyük harf içermeli.');
   if (!/[a-z]/.test(password)) issues.push('En az bir küçük harf içermeli.');
   if (!/[0-9]/.test(password)) issues.push('En az bir rakam içermeli.');

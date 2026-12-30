@@ -95,7 +95,7 @@ export default function AuthPage() {
                 <p className="text-[#AAB4C8] text-sm mt-1">Kullanıcı adın ve parolanla devam et.</p>
               </div>
               <Field label="Kullanıcı adı"><input value={username} onChange={e=>setUsername(e.target.value)} className="input" autoComplete="username" required /></Field>
-              <Field label="Parola"><input type="password" value={password} onChange={e=>setPassword(e.target.value)} className="input" autoComplete="current-password" required /></Field>
+              <Field label="PIN / Şifre"><input type="password" inputMode="numeric" value={password} onChange={e=>setPassword(e.target.value)} className="input" autoComplete="current-password" required /></Field>
               {error && <p className="text-[#F87171] text-sm">{error}</p>}
               {info && <p className="text-[#34D399] text-sm">{info}</p>}
               <button disabled={busy} className="w-full py-3 rounded-xl bg-[#8B5CF6] text-white font-semibold hover:opacity-90 transition disabled:opacity-60">{busy ? 'Giriş yapılıyor...' : 'Giriş yap'}</button>
@@ -111,8 +111,8 @@ export default function AuthPage() {
               </div>
               <Field label="Görünen ad"><input value={displayName} onChange={e=>setDisplayName(e.target.value)} className="input" placeholder="Örn. Fatih" /></Field>
               <Field label="Kullanıcı adı"><input value={username} onChange={e=>setUsername(e.target.value)} className="input" placeholder="örn. fatih" autoComplete="username" required /></Field>
-              <Field label="Parola"><input type="password" value={password} onChange={e=>setPassword(e.target.value)} className="input" autoComplete="new-password" required /></Field>
-              <p className="text-xs text-[#AAB4C8]">En az 8 karakter, büyük/küçük harf ve rakam içermeli.</p>
+              <Field label="PIN (6 hane)"><input type="password" inputMode="numeric" maxLength={6} value={password} onChange={e=>setPassword(e.target.value.replace(/\D/g,'').slice(0,6))} className="input" autoComplete="new-password" required /></Field>
+              <p className="text-xs text-[#AAB4C8]">6 haneli PIN yeterli (sadece rakam).</p>
               {error && <p className="text-[#F87171] text-sm">{error}</p>}
               <button disabled={busy} className="w-full py-3 rounded-xl bg-[#8B5CF6] text-white font-semibold hover:opacity-90 transition disabled:opacity-60">{busy ? 'Oluşturuluyor...' : 'Hesap oluştur'}</button>
               <button type="button" onClick={()=>{setMode('welcome'); setError('');}} className="w-full py-2 text-[#AAB4C8] hover:text-[#F8FAFC]">Geri</button>
@@ -127,10 +127,10 @@ export default function AuthPage() {
               </div>
               <Field label="Kullanıcı adı"><input value={username} onChange={e=>setUsername(e.target.value)} className="input" required /></Field>
               <Field label="Kurtarma anahtarı"><input value={recoveryKeyInput} onChange={e=>setRecoveryKeyInput(e.target.value)} className="input font-mono" placeholder="XXXX-XXXX-..." required /></Field>
-              <Field label="Yeni parola"><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} className="input" required /></Field>
+              <Field label="Yeni PIN (6 hane)"><input type="password" inputMode="numeric" maxLength={6} value={newPassword} onChange={e=>setNewPassword(e.target.value.replace(/\D/g,'').slice(0,6))} className="input" required /></Field>
               {error && <p className="text-[#F87171] text-sm">{error}</p>}
               {info && <p className="text-[#34D399] text-sm">{info}</p>}
-              <button disabled={busy} className="w-full py-3 rounded-xl bg-[#8B5CF6] text-white font-semibold hover:opacity-90 transition disabled:opacity-60">{busy ? 'Kontrol ediliyor...' : 'Parolayı sıfırla'}</button>
+              <button disabled={busy} className="w-full py-3 rounded-xl bg-[#8B5CF6] text-white font-semibold hover:opacity-90 transition disabled:opacity-60">{busy ? 'Kontrol ediliyor...' : 'PIN’i sıfırla'}</button>
               <button type="button" onClick={()=>{setMode('welcome'); setError('');}} className="w-full py-2 text-[#AAB4C8] hover:text-[#F8FAFC]">Geri</button>
             </form>
           )}
