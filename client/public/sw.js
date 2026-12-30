@@ -1,5 +1,5 @@
-const CACHE = 'voyn-shell-v2';
-const SHELL = ['/', '/index.html', '/voyn-icon.svg', '/manifest.webmanifest'];
+const CACHE = 'voyn-shell-v3';
+const SHELL = ['./', './index.html', './voyn-icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch(() => {}));
@@ -17,13 +17,27 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.startsWith('/api') || url.pathname.startsWith('/socket.io')) return;
+  if (url.pathname.includes('/api/') || url.pathname.startsWith('/socket.io')) return;
+
+  // Network-first for app navigation so updates show up
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first for static assets
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
       return res;
-    }).catch(() => caches.match('/index.html')))
+    }).catch(() => caches.match('./index.html')))
   );
 });
 
