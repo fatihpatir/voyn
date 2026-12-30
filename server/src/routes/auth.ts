@@ -12,7 +12,7 @@ export const authRouter = Router();
 
 const registerSchema = z.object({
   username: z.string().min(3).max(24),
-  password: z.string().min(8).max(128),
+  password: z.string().min(6).max(128),
   displayName: z.string().min(1).max(50).optional(),
   deviceName: z.string().min(1).max(60).optional(),
   platform: z.string().min(1).max(40).optional(),
@@ -205,7 +205,7 @@ authRouter.post('/recover', asyncHandler(async (req, res) => {
   const schema = z.object({
     username: z.string().min(1),
     recoveryKey: z.string().min(8),
-    newPassword: z.string().min(8).max(128),
+    newPassword: z.string().min(6).max(128),
   });
   const body = schema.parse(req.body);
   const pwIssues = passwordPolicyIssues(body.newPassword);

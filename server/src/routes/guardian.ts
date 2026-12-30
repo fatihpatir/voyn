@@ -18,7 +18,7 @@ guardianRouter.use(requireAuth, requireRole('ADULT', 'PARENT'));
 guardianRouter.post('/children', asyncHandler(async (req: AuthedRequest, res) => {
   const schema = z.object({
     username: z.string().min(3).max(24),
-    password: z.string().min(8).max(128),
+    password: z.string().min(6).max(128),
     displayName: z.string().min(1).max(50),
   });
   const body = schema.parse(req.body);

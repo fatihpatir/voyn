@@ -38,7 +38,7 @@ usersRouter.patch('/me/profile', requireAuth, asyncHandler(async (req: AuthedReq
 }));
 
 usersRouter.post('/me/change-password', requireAuth, asyncHandler(async (req: AuthedRequest, res) => {
-  const schema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8).max(128) });
+  const schema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(6).max(128) });
   const body = schema.parse(req.body);
   const issues = passwordPolicyIssues(body.newPassword);
   if (issues.length) throw new AppError(400, 'WEAK_PASSWORD', 'Parola politikasÄ± karÅŸÄ±lanmadÄ±.', issues);
