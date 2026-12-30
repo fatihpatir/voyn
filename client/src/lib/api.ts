@@ -20,15 +20,20 @@ export function setTokens(tokens: { access: string; refresh: string } | null) {
 
 async function refresh(): Promise<boolean> {
   if (!refreshToken) return false;
-  const res = await fetch(`${API}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
-  });
-  if (!res.ok) { setTokens(null); return false; }
-  const data = await res.json();
-  setTokens({ access: data.access, refresh: data.refresh });
-  return true;
+  try {
+    const res = await fetch(`${API}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (res.status === 401 || res.status === 403) { setTokens(null); return false; }
+    if (!res.ok) return false; // server/network issue, keep tokens
+    const data = await res.json();
+    setTokens({ access: data.access, refresh: data.refresh });
+    return true;
+  } catch {
+    return false; // network error, keep tokens
+  }
 }
 
 export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
