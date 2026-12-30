@@ -82,7 +82,9 @@ export default function ChatPage() {
     if (!token) return;
     const s = io(SOCKET_URL, { auth: { token } });
     socketRef.current = s;
+    function playVoyn(){ try{ const u=new SpeechSynthesisUtterance('Voooyn'); u.lang='tr-TR'; u.rate=0.85; u.pitch=1.05; window.speechSynthesis?.cancel(); window.speechSynthesis?.speak(u);}catch{} }
     s.on('message:new', (msg: Message) => {
+      if (msg.senderId !== user?.id) playVoyn();
       setConversations(prev => {
         const copy = [...prev];
         const idx = copy.findIndex(c => c.id === msg.conversationId);
@@ -105,7 +107,7 @@ export default function ChatPage() {
       if (conversationId === activeId) setMessages([]);
       loadAll();
     });
-    s.on('contact:request', () => { loadAll(); setNotice('Yeni voyn isteği geldi.'); });
+    s.on('contact:request', () => { try{ const u=new SpeechSynthesisUtterance('Voooyn'); u.lang='tr-TR'; u.rate=0.85; u.pitch=1.05; window.speechSynthesis?.cancel(); window.speechSynthesis?.speak(u);}catch{} loadAll(); setNotice('Yeni voyn isteği geldi.'); });
     s.on('contact:accepted', () => { loadAll(); });
     return () => { s.disconnect(); socketRef.current = null; };
   }, [activeId]);
