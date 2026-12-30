@@ -198,7 +198,7 @@ export default function ChatPage() {
               <button onClick={() => { setShowAdd(v=>!v); setError(''); setNotice(''); }} className="h-9 px-3 rounded-lg text-sm font-medium text-white" style={{ background: 'var(--accent)' }}>+ Ekle</button>
               {showTheme && (
                 <div className="absolute right-0 top-11 z-20 rounded-xl p-1.5 shadow-lg w-40" style={{ background: 'var(--card)', border: '1px solid var(--line)' }}>
-                  {[['dark','Koyu'],['light','Açık'],['pink','Pembe'],['blue','Mavi'],['gold','Altın'],['black','Siyah']].map(([k,label]) => (
+                  {[['dark','Koyu'],['light','Açık'],['pink','Pembe'],['blue','Mavi']].map(([k,label]) => (
                     <button key={k} onClick={() => applyTheme(k)} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:opacity-80" style={{ color: 'var(--text)' }}>{label}</button>
                   ))}
                 </div>
