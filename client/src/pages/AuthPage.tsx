@@ -67,7 +67,7 @@ export default function AuthPage() {
         <div className="p-4 md:p-8">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#2DD4BF] flex items-center justify-center text-2xl font-black mb-6 shadow-lg shadow-[#8B5CF6]/20">V</div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">VOYN</h1>
-          <p className="mt-3 text-lg text-[#AAB4C8] max-w-md">Private conversations. Closer connections.</p>
+          <p className="mt-3 text-lg text-[#AAB4C8] max-w-md">Naber Voyn?</p>
           <div className="mt-8 space-y-3 text-sm text-[#AAB4C8]">
             <div className="flex items-center gap-3"><span className="w-2 h-2 rounded-full bg-[#2DD4BF]" />Gerçek zamanlı güvenli mesajlaşma</div>
             <div className="flex items-center gap-3"><span className="w-2 h-2 rounded-full bg-[#8B5CF6]" />Ebeveyn kontrollü çocuk hesapları</div>
