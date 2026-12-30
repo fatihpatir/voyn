@@ -1,5 +1,5 @@
-const CACHE = 'voyn-shell-v3';
-const SHELL = ['./', './index.html', './voyn-icon.svg', './manifest.webmanifest'];
+const CACHE = 'voyn-shell-v4';
+const SHELL = ['./', './index.html', './voyn-icon.svg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch(() => {}));
